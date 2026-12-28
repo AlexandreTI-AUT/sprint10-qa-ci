@@ -1,0 +1,20 @@
+name: Hello World - GitHub Actions
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  saudacao:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Exibir mensagem de boas-vindas
+        run: echo "🚀 Olá, Trilha QA Academy! Meu primeiro workflow está no ar!"
+
+      - name: Verificar sistema operacional e data do runner
+        run: |
+          uname -a
+          date

@@ -1,0 +1,25 @@
+# Dependências
+node_modules/
+
+# Cypress (evidências e downloads gerados localmente)
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+
+# Allure Report
+allure-results/
+allure-report/
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema Operacional (macOS)
+.DS_Store
+
+# Editor (VS Code)
+.vscode/
