@@ -1,28 +1,28 @@
 name: CI - Testes Cypress
 
 on:
-    push:
-        branches:
-            - main
-    pull_request:
-        branches:
-            - main
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
-    testes-cypress:
-        runs-on: ubuntu-latest
+  testes-cypress:
+    runs-on: ubuntu-latest
 
-        steps:
-            - name: Baixar o código do repositório
-              uses: actions/checkout@v4
+    steps:
+      - name: Baixar o código do repositório
+        uses: actions/checkout@v7
 
-            - name: Configurar Node.js
-              uses: actions/setup-node@v4
-              with:
-                  node-version: 20
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
 
-            - name: Instalar dependências (build reproduzível)
-              run: npm ci
+      - name: Instalar dependências (build reproduzível)
+        run: npm ci
 
-            - name: Executar testes Cypress em modo Headless
-              run: npm run cy:run
+      - name: Executar testes Cypress em modo Headless
+        run: npm run cy:run
