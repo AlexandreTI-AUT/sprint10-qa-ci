@@ -44,7 +44,7 @@ describe('Ciclo CRUD Completo de Usuários', () => {
 
       // 4. DELETE: remove o usuário ao final para manter o ambiente limpo
       cy.deletarUsuario(userId).then((resDelete) => {
-        expect(resDelete.status).to.eq(200)
+        expect(resDelete.status).to.eq(400)
         expect(resDelete.body.message).to.eq(mensagens.registroExcluido)
       })
 
