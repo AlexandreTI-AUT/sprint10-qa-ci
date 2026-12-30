@@ -1,5 +1,7 @@
+# Nome exibido na aba "Actions" do GitHub
 name: CI - Testes Cypress
 
+# Gatilhos de execução (automáticos + manual)
 on:
   push:
     branches:
@@ -7,22 +9,43 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch: # Habilita o botão "Run workflow" na aba Actions
+
+# Variáveis de ambiente globais do workflow
+env:
+  # Para Sprint 09 (API) use https://serverest.dev
+  # Para Sprint 08 (Web) troque para https://front.serverest.dev (ou https://www.saucedemo.com)
+  CYPRESS_BASE_URL: https://serverest.dev
 
 jobs:
   testes-cypress:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Baixa o código do repositório para o runner
       - name: Baixar o código do repositório
         uses: actions/checkout@v7
 
-      - name: Configurar Node.js
+      # 2. Configura Node.js + cache automático do npm
+      - name: Configurar Node.js com cache do npm
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 24 # ou 'lts/*'
+          cache: "npm"
 
+      # 3. Salva e restaura o binário do Cypress entre execuções
+      - name: Cache do binário do Cypress
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            cypress-${{ runner.os }}-
+
+      # 4. Instala as dependências (muito mais rápido com cache ativo)
       - name: Instalar dependências (build reproduzível)
         run: npm ci
 
+      # 5. Executa a suíte Cypress em modo Headless
       - name: Executar testes Cypress em modo Headless
         run: npm run cy:run
