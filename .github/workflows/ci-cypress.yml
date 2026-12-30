@@ -19,7 +19,7 @@ env:
 
 jobs:
   testes-cypress:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       # 1. Baixa o código do repositório para o runner
