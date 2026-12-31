@@ -1,7 +1,5 @@
-# Nome exibido na aba "Actions" do GitHub
 name: CI - Testes Cypress
 
-# Gatilhos de execução (automáticos + manual)
 on:
   push:
     branches:
@@ -11,10 +9,7 @@ on:
       - main
   workflow_dispatch: # Habilita o botão "Run workflow" na aba Actions
 
-# Variáveis de ambiente globais do workflow
 env:
-  # Para Sprint 09 (API) use https://serverest.dev
-  # Para Sprint 08 (Web) troque para https://front.serverest.dev (ou https://www.saucedemo.com)
   CYPRESS_BASE_URL: https://serverest.dev
 
 jobs:
@@ -22,18 +17,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Baixa o código do repositório para o runner
+      # 1. Baixa o código do repositório
       - name: Baixar o código do repositório
         uses: actions/checkout@v7
 
-      # 2. Configura Node.js + cache automático do npm
+      # 2. Configura Node.js 24 com cache automático do npm
       - name: Configurar Node.js com cache do npm
         uses: actions/setup-node@v7
         with:
-          node-version: 24 # ou 'lts/*'
+          node-version: 24
           cache: "npm"
 
-      # 3. Salva e restaura o binário do Cypress entre execuções
+      # 3. Cache do binário do Cypress no Linux
       - name: Cache do binário do Cypress
         uses: actions/cache@v4
         with:
@@ -42,10 +37,33 @@ jobs:
           restore-keys: |
             cypress-${{ runner.os }}-
 
-      # 4. Instala as dependências (muito mais rápido com cache ativo)
+      # 4. Instala exatamente as versões do package-lock.json
       - name: Instalar dependências (build reproduzível)
         run: npm ci
 
       # 5. Executa a suíte Cypress em modo Headless
       - name: Executar testes Cypress em modo Headless
         run: npm run cy:run
+
+      # 6. Gera o dashboard HTML do Allure (mesmo se algum teste falhar)
+      - name: Gerar relatório Allure
+        if: always()
+        run: npm run allure:generate
+
+      # 7. Salva o Allure Report para download na aba Actions
+      - name: Salvar Allure Report como Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report/
+          retention-days: 7
+
+      # 8. (Opcional - Sprint 08 Web E2E) Salva screenshots apenas se algum teste falhar
+      # - name: Salvar screenshots de falha como Artifact
+      #   if: failure()
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: cypress-screenshots
+      #     path: cypress/screenshots/
+      #     retention-days: 7
