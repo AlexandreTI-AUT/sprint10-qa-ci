@@ -15,6 +15,8 @@ env:
 jobs:
   testes-cypress:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Permite criar e atualizar a branch gh-pages
 
     steps:
       # 1. Baixa o código do repositório
@@ -45,7 +47,7 @@ jobs:
       - name: Executar testes Cypress em modo Headless
         run: npm run cy:run
 
-      # 6. Gera o dashboard HTML do Allure (mesmo se algum teste falhar)
+      # 6. Gera o dashboard HTML portátil (single-file) do Allure, mesmo se algum teste falhar
       - name: Gerar relatório Allure
         if: always()
         run: npm run allure:generate
@@ -59,7 +61,15 @@ jobs:
           path: allure-report/
           retention-days: 7
 
-      # 8. (Opcional - Sprint 08 Web E2E) Salva screenshots apenas se algum teste falhar
+      # 8. Publica o Allure Report no GitHub Pages (apenas na branch main)
+      - name: Publicar Allure Report no GitHub Pages
+        if: always() && github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./allure-report
+
+      # 9. (Opcional - Sprint 08 Web E2E) Salva screenshots apenas se algum teste falhar
       # - name: Salvar screenshots de falha como Artifact
       #   if: failure()
       #   uses: actions/upload-artifact@v4
